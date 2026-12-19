@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#11131b">
+<title>MAZE PAINT — Hardcore</title>
+<style>
+:root{--bg:#10121a;--panel:#1b1e29;--pink:#ff347b;--blue:#8ba8ff;--muted:#9299ad;--line:#ffffff16}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#32304b 0,#151722 45%,#0c0e15 100%);color:#f7f7fc;font-family:Inter,system-ui,Segoe UI,sans-serif;min-height:100dvh;overflow-x:hidden}
+.app{width:min(100%,680px);margin:auto;padding:18px 16px 28px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.brand{font-weight:1000;letter-spacing:2px;font-size:clamp(24px,7vw,36px);line-height:1;color:#ff4d8b;text-shadow:0 0 25px #ff347b55}.brand small{display:block;font-size:10px;letter-spacing:4px;color:#aeb5ca;margin-top:7px}
+.pill{border:1px solid var(--line);background:#ffffff0b;border-radius:99px;padding:9px 12px;color:#cbd0df;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}.stat{background:linear-gradient(145deg,#252938,#191c27);border:1px solid var(--line);border-radius:15px;padding:11px 12px;box-shadow:0 8px 22px #0003}.stat label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1.3px}.stat b{display:block;font-size:20px;margin-top:3px;font-variant-numeric:tabular-nums}
+.progress{height:6px;background:#ffffff12;border-radius:20px;overflow:hidden;margin:0 2px 14px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff347b,#ff9d58);box-shadow:0 0 12px #ff347b;transition:width .2s}
+.board-wrap{position:relative;padding:12px;border-radius:22px;background:linear-gradient(145deg,#292d3a,#171a24);border:1px solid #ffffff20;box-shadow:0 20px 55px #0008,inset 0 1px #ffffff12}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:12px;touch-action:none;background:#151821}
+.overlay{position:absolute;inset:12px;border-radius:12px;background:#080a10d9;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;backdrop-filter:blur(8px)}.overlay.show{display:flex}.modal h2{font-size:30px;margin:0 0 8px;color:#ff548e}.modal p{color:#c0c5d4;line-height:1.5}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:210px;margin:16px auto 0}.controls button{height:54px;font-size:22px}.controls .empty{visibility:hidden}
+button{border:1px solid #ffffff1c;background:linear-gradient(145deg,#303548,#202433);color:white;border-radius:14px;font-weight:800;box-shadow:0 5px 0 #10121b,0 9px 18px #0004;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(3px);box-shadow:0 2px 0 #10121b}button.primary{background:linear-gradient(135deg,#ff347b,#e52a69);border:0;box-shadow:0 5px 0 #9b1e4a,0 9px 24px #ff347b35}button:disabled{opacity:.4}
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:14px}.actions button{padding:13px 7px;font-size:12px}
+.tip{color:#9299ad;text-align:center;font-size:12px;line-height:1.55;margin:14px 10px}.bottom{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:15px}.bottom button{padding:10px 13px;font-size:11px;color:#cbd0df}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#272b3a;border:1px solid #ffffff25;border-radius:30px;padding:11px 17px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:5;white-space:nowrap}.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:600px){.app{padding-top:26px}.board-wrap{padding:16px}.overlay{inset:16px}}
+</style></head>
+<body><main class="app">
+<header class="top"><div class="brand">MAZE PAINT<small>HARDCORE EDITION</small></div><div class="pill" id="difficulty">ĐỘ KHÓ · 01</div></header>
+<section class="stats"><div class="stat"><label>Đã sơn</label><b id="painted">0%</b></div><div class="stat"><label>Số bước</label><b id="moves">0</b></div><div class="stat"><label>Thời gian</label><b id="time">00:00</b></div></section>
+<div class="progress"><i id="bar"></i></div>
+<section class="board-wrap"><canvas id="game" width="720" height="720" aria-label="Mê cung Maze Paint"></canvas>
+<div class="overlay" id="overlay"><div class="modal"><h2 id="resultTitle">HOÀN THÀNH!</h2><p id="resultText"></p><button class="primary" id="nextBtn" style="padding:14px 24px">MÀN TIẾP THEO →</button></div></div></section>
+<div class="controls" aria-label="Điều khiển"><span class="empty"></span><button data-dir="0">▲</button><span class="empty"></span><button data-dir="3">◀</button><button data-dir="2">▼</button><button data-dir="1">▶</button></div>
+<div class="actions"><button id="restart">↻ CHƠI LẠI</button><button id="undo">↶ HOÀN TÁC</button><button id="hint">✦ GỢI Ý</button></div>
+<p class="tip">Vuốt trên mê cung hoặc dùng phím điều hướng. Sơn tất cả ô đường đi để mở cổng thoát. Đi qua ô đã sơn vẫn được, nhưng sẽ tốn bước!</p>
+<div class="bottom"><button id="sound">♫ ÂM THANH: BẬT</button><button id="new">✧ MÊ CUNG MỚI</button></div>
+</main><div class="toast" id="toast"></div>
+<script>
+(()=>{'use strict';
+const cv=document.getElementById('game'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
+const N=720,dirs=[[0,-1],[1,0],[0,1],[-1,0]],colors={pink:'#ff347b',blue:'#8ba8ff',orange:'#ff9b55'};
+let level=1,maze=[],paint=[],player={x:1,y:1},moves=0,seconds=0,timer=null,history=[],sound=true,won=false,cell=0,offset=0,total=0,toastTimer;
+function rand(n){return Math.floor(Math.random()*n)}
+function makeMaze(){
+ const rooms=Math.min(7+Math.floor((level-1)*.65),19),w=rooms*2+1,h=w;
+ maze=Array.from({length:h},()=>Array(w).fill(1));
+ const seen=Array.from({length:rooms},()=>Array(rooms).fill(false)),stack=[[0,0]];seen[0][0]=true;maze[1][1]=0;
+ while(stack.length){let [x,y]=stack[stack.length-1],opts=[];
+ for(let d=0;d<4;d++){let nx=x+dirs[d][0],ny=y+dirs[d][1];if(nx>=0&&ny>=0&&nx<rooms&&ny<rooms&&!seen[ny][nx])opts.push([nx,ny,d])}
+ if(!opts.length){stack.pop();continue}
+ let [nx,ny,d]=opts[rand(opts.length)];seen[ny][nx]=true;maze[1+ny*2][1+nx*2]=0;maze[1+y*2+dirs[d][1]][1+x*2+dirs[d][0]]=0;stack.push([nx,ny]);
+ }
+ // A few extra loops at later levels create deceptive branches.
+ let extra=Math.floor(level*.45);for(let i=0;i<extra;i++){let x=1+rand(rooms-1)*2,y=1+rand(rooms)*2;if(y<h-1)maze[y][x]=0;else{y=1+rand(rooms-1)*2;x=1+rand(rooms)*2;if(x<w-1)maze[y][x]=0}}
+ // Ensure exit and all walkable tiles belong to start component.
+ maze[h-2][w-2]=0;
+ paint=Array.from({length:h},()=>Array(w).fill(false));total=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!maze[y][x])total++;
+ player={x:1,y:1};paint[1][1]=true;moves=0;seconds=0;history=[];won=false;
+ $('overlay').classList.remove('show');$('difficulty').textContent='ĐỘ KHÓ · '+String(level).padStart(2,'0');
+ if(timer)clearInterval(timer);timer=setInterval(()=>{if(!won){seconds++;updateStats()}},1000);
+ draw();updateStats();
+}
+function updateStats(){let count=0;for(let y=0;y<paint.length;y++)for(let x=0;x<paint.length;x++)if(paint[y][x])count++;let p=Math.floor(count/total*100);$('painted').textContent=p+'%';$('moves').textContent=moves;$('time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('bar').style.width=p+'%'}
+function tileSize(){return N/maze.length}
+function draw(){
+ if(!maze.length)return;ctx.clearRect(0,0,N,N);let s=tileSize();ctx.fillStyle='#131722';ctx.fillRect(0,0,N,N);
+ for(let y=0;y<maze.length;y++)for(let x=0;x<maze.length;x++){
+ let px=x*s,py=y*s;if(maze[y][x]){ctx.fillStyle='#292e3c';ctx.fillRect(px+1,py+1,s-2,s-2);ctx.fillStyle='#343a4b';ctx.fillRect(px+2,py+2,s-4,Math.max(3,s*.12));ctx.fillStyle='#171b25';ctx.fillRect(px+2,py+s*.82,s-4,s*.15)}
+ else{ctx.fillStyle=paint[y][x]?'#df286a':'#8799c4';ctx.fillRect(px+1,py+1,s-2,s-2);if(paint[y][x]){ctx.fillStyle='#ff6099';ctx.fillRect(px+3,py+3,s-6,s*.12);ctx.fillStyle='#aa1e52';ctx.fillRect(px+3,py+s*.84,s-6,s*.12)}else{ctx.fillStyle='#a9b9e2';ctx.fillRect(px+3,py+3,s-6,s*.1);ctx.fillStyle='#657ba9';ctx.fillRect(px+3,py+s*.85,s-6,s*.1)}}
+ }
+ // exit portal
+ let ex=maze.length-2,ey=maze.length-2;ctx.save();ctx.shadowColor='#ffc15c';ctx.shadowBlur=22;ctx.fillStyle='#ffbf59';ctx.beginPath();ctx.arc((ex+.5)*s,(ey+.5)*s,s*.28,0,Math.PI*2);ctx.fill();ctx.restore();ctx.fillStyle='#402c32';ctx.font='bold '+(s*.35)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✦',(ex+.5)*s,(ey+.5)*s);
+ // ball shadow and glossy sphere
+ let bx=(player.x+.5)*s,by=(player.y+.5)*s,r=s*.34;ctx.save();ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(bx+s*.07,by+s*.15,r*1.05,r*.68,0,0,Math.PI*2);ctx.fill();let g=ctx.createRadialGradient(bx-r*.38,by-r*.48,r*.08,bx,by,r);g.addColorStop(0,'#fff');g.addColorStop(.35,'#f4f5fa');g.addColorStop(.75,'#c5cbd8');g.addColorStop(1,'#737e96');ctx.fillStyle=g;ctx.shadowColor='#fff';ctx.shadowBlur=13;ctx.beginPath();ctx.arc(bx,by,r,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('on'),1600)}
+function move(d){if(won)return;let [dx,dy]=dirs[d],nx=player.x+dx,ny=player.y+dy;if(ny<0||nx<0||ny>=maze.length||nx>=maze.length||maze[ny][nx]){beep(90);return}
+ history.push({x:player.x,y:player.y,paint:paint[ny][nx],moves});player={x:nx,y:ny};moves++;paint[ny][nx]=true;draw();updateStats();beep(420);
+ let all=true;for(let y=0;y<maze.length;y++)for(let x=0;x<maze.length;x++)if(!maze[y][x]&&!paint[y][x])all=false;
+ if(all){won=true;clearInterval(timer);let stars=moves<total*1.6?3:moves<total*2.6?2:1;$('resultTitle').textContent='XUẤT SẮC!';$('resultText').textContent='Bạn đã sơn kín mê cung trong '+moves+' bước và '+$('time').textContent+'. Đạt '+stars+' ★';$('nextBtn').textContent='MÀN TIẾP THEO →';$('overlay').classList.add('show');beep(720)}
+}
+function undo(){if(!history.length||won)return;let h=history.pop();paint[player.y][player.x]=h.paint;player={x:h.x,y:h.y};moves=h.moves;draw();updateStats()}
+function hint(){if(won)return;let target=null,best=1e9;for(let y=0;y<maze.length;y++)for(let x=0;x<maze.length;x++)if(!maze[y][x]&&!paint[y][x]){let d=Math.abs(x-player.x)+Math.abs(y-player.y);if(d<best){best=d;target={x,y}}}if(!target){toast('Đã sơn hết các ô!');return}let dx=target.x-player.x,dy=target.y-player.y;let d=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);toast('Thử đi '+['lên','phải','xuống','trái'][d]+' · ô chưa sơn gần nhất');}
+function beep(f){if(!sound)return;try{let a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.04,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.08);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.08);o.onended=()=>a.close()}catch(e){}}
+document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>move(+b.dataset.dir)));
+$('restart').onclick=()=>makeMaze();$('new').onclick=()=>makeMaze();$('undo').onclick=undo;$('hint').onclick=hint;
+$('nextBtn').onclick=()=>{level++;makeMaze()};$('sound').onclick=()=>{sound=!sound;$('sound').textContent='♫ ÂM THANH: '+(sound?'BẬT':'TẮT');toast(sound?'Đã bật âm thanh':'Đã tắt âm thanh')};
+let start=null;cv.addEventListener('pointerdown',e=>{start={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointerup',e=>{if(!start)return;let dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))});
+window.addEventListener('keydown',e=>{let map={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:3};if(map[e.key]!==undefined){e.preventDefault();move(map[e.key])}if(e.key==='z')undo()});
+makeMaze();
+})();
+</script></body></html>
