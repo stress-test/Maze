@@ -4,32 +4,29 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#11131b">
 <title>MAZE PAINT — Hardcore</title>
 <style>
-:root{--bg:#10121a;--panel:#1b1e29;--pink:#ff347b;--blue:#8ba8ff;--muted:#9299ad;--line:#ffffff16}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#32304b 0,#151722 45%,#0c0e15 100%);color:#f7f7fc;font-family:Inter,system-ui,Segoe UI,sans-serif;min-height:100dvh;overflow-x:hidden}
-.app{width:min(100%,680px);margin:auto;padding:18px 16px 28px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.brand{font-weight:1000;letter-spacing:2px;font-size:clamp(24px,7vw,36px);line-height:1;color:#ff4d8b;text-shadow:0 0 25px #ff347b55}.brand small{display:block;font-size:10px;letter-spacing:4px;color:#aeb5ca;margin-top:7px}
-.pill{border:1px solid var(--line);background:#ffffff0b;border-radius:99px;padding:9px 12px;color:#cbd0df;font-size:12px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}.stat{background:linear-gradient(145deg,#252938,#191c27);border:1px solid var(--line);border-radius:15px;padding:11px 12px;box-shadow:0 8px 22px #0003}.stat label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1.3px}.stat b{display:block;font-size:20px;margin-top:3px;font-variant-numeric:tabular-nums}
-.progress{height:6px;background:#ffffff12;border-radius:20px;overflow:hidden;margin:0 2px 14px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff347b,#ff9d58);box-shadow:0 0 12px #ff347b;transition:width .2s}
-.board-wrap{position:relative;padding:12px;border-radius:22px;background:linear-gradient(145deg,#292d3a,#171a24);border:1px solid #ffffff20;box-shadow:0 20px 55px #0008,inset 0 1px #ffffff12}
-canvas{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:12px;touch-action:none;background:#151821}
-.overlay{position:absolute;inset:12px;border-radius:12px;background:#080a10d9;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;backdrop-filter:blur(8px)}.overlay.show{display:flex}.modal h2{font-size:30px;margin:0 0 8px;color:#ff548e}.modal p{color:#c0c5d4;line-height:1.5}
-.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:210px;margin:16px auto 0}.controls button{height:54px;font-size:22px}.controls .empty{visibility:hidden}
-button{border:1px solid #ffffff1c;background:linear-gradient(145deg,#303548,#202433);color:white;border-radius:14px;font-weight:800;box-shadow:0 5px 0 #10121b,0 9px 18px #0004;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(3px);box-shadow:0 2px 0 #10121b}button.primary{background:linear-gradient(135deg,#ff347b,#e52a69);border:0;box-shadow:0 5px 0 #9b1e4a,0 9px 24px #ff347b35}button:disabled{opacity:.4}
-.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:14px}.actions button{padding:13px 7px;font-size:12px}
-.tip{color:#9299ad;text-align:center;font-size:12px;line-height:1.55;margin:14px 10px}.bottom{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:15px}.bottom button{padding:10px 13px;font-size:11px;color:#cbd0df}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#272b3a;border:1px solid #ffffff25;border-radius:30px;padding:11px 17px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:5;white-space:nowrap}.toast.on{opacity:1;transform:translate(-50%,0)}
-@media(min-width:600px){.app{padding-top:26px}.board-wrap{padding:16px}.overlay{inset:16px}}
+:root{--cream:#fffbea;--ink:#a64f78;--tile:#465e6b;--blue:#20a8ee}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--cream);color:#564b55;font-family:Inter,system-ui,Segoe UI,sans-serif;overscroll-behavior:none}body{min-height:100dvh}
+.app{width:min(100%,620px);margin:auto;min-height:100dvh;padding:18px 14px 28px;display:flex;flex-direction:column}
+.top{height:82px;display:grid;grid-template-columns:62px 1fr 62px;align-items:center;margin-bottom:8px}.back{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#bd7c9d;font-size:38px;font-weight:800;box-shadow:0 5px 20px #b5a98c1a}.level{text-align:center}.difficulty{display:inline-block;background:#c9c1b3;color:white;border-radius:30px;padding:4px 19px;font-size:12px;font-weight:1000;letter-spacing:1px}.level h1{font-size:28px;line-height:1.05;margin:7px 0 0;color:#a45178;font-weight:1000}
+.stats{display:flex;justify-content:center;gap:18px;margin:4px 0 12px;font-size:12px;color:#9b8f91;font-weight:800}.stats b{color:#6c5964}
+.board-wrap{position:relative;width:100%;margin:auto 0;padding:0;background:transparent;border:0;box-shadow:none;display:flex;align-items:center;justify-content:center}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1/1;touch-action:none;background:transparent;overflow:visible}
+.overlay{position:absolute;inset:0;border-radius:18px;background:#fff9e9e8;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;backdrop-filter:blur(8px)}.overlay.show{display:flex}.modal{background:#fff;border-radius:24px;padding:28px 20px;box-shadow:0 14px 40px #72634a26}.modal h2{font-size:30px;margin:0 0 8px;color:#a45178}.modal p{color:#8a7c7e;line-height:1.5}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:180px;margin:8px auto 0}.controls button{height:46px;font-size:20px}.controls .empty{visibility:hidden}
+button{border:0;background:#fff;color:#9a6480;border-radius:15px;font-weight:900;box-shadow:0 4px 0 #e8dfcb,0 8px 18px #9c8b6c19;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(3px);box-shadow:0 1px 0 #e8dfcb}button.primary{background:linear-gradient(135deg,#f7bd38,#efa51e);color:white;box-shadow:0 5px 0 #d38d17,0 9px 22px #d99a2b35;padding:13px 24px}
+.actions{display:flex;justify-content:center;gap:8px;margin:10px 0}.actions button{padding:11px 14px;font-size:11px}.tip{color:#a49a8c;text-align:center;font-size:11px;line-height:1.5;margin:6px 12px}.bottom{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:5px}.bottom button{padding:9px 12px;font-size:10px;color:#9a8d8b}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#fff;border:1px solid #e8dfcb;border-radius:30px;padding:11px 17px;font-size:13px;color:#7a6270;box-shadow:0 8px 24px #6e604122;opacity:0;pointer-events:none;transition:.25s;z-index:5;white-space:nowrap}.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:600px){.app{padding-top:24px}.board-wrap{max-height:calc(100dvh - 280px)}canvas{max-height:calc(100dvh - 280px)}}
 </style></head>
 <body><main class="app">
-<header class="top"><div class="brand">MAZE PAINT<small>HARDCORE EDITION</small></div><div class="pill" id="difficulty">ĐỘ KHÓ · 01</div></header>
-<section class="stats"><div class="stat"><label>Đã sơn</label><b id="painted">0%</b></div><div class="stat"><label>Số bước</label><b id="moves">0</b></div><div class="stat"><label>Thời gian</label><b id="time">00:00</b></div></section>
-<div class="progress"><i id="bar"></i></div>
+<header class="top"><div class="back">‹</div><div class="level"><div class="difficulty" id="difficulty">EXTRA HARD</div><h1 id="levelTitle">Level 01</h1></div><div></div></header>
+<section class="stats"><span>ĐÃ SƠN <b id="painted">0%</b></span><span>LƯỢT <b id="moves">0</b></span><span>TIME <b id="time">00:00</b></span></section>
 <section class="board-wrap"><canvas id="game" width="720" height="720" aria-label="Mê cung Maze Paint"></canvas>
-<div class="overlay" id="overlay"><div class="modal"><h2 id="resultTitle">HOÀN THÀNH!</h2><p id="resultText"></p><button class="primary" id="nextBtn" style="padding:14px 24px">MÀN TIẾP THEO →</button></div></div></section>
+<div class="overlay" id="overlay"><div class="modal"><h2 id="resultTitle">LEVEL COMPLETE!</h2><p id="resultText"></p><button class="primary" id="nextBtn">NEXT LEVEL →</button></div></div></section>
 <div class="controls" aria-label="Điều khiển"><span class="empty"></span><button data-dir="0">▲</button><span class="empty"></span><button data-dir="3">◀</button><button data-dir="2">▼</button><button data-dir="1">▶</button></div>
-<div class="actions"><button id="restart">↻ CHƠI LẠI</button><button id="undo">↶ HOÀN TÁC</button><button id="hint">✦ GỢI Ý</button></div>
-<p class="tip">Vuốt trên mê cung hoặc dùng phím điều hướng. Sơn tất cả ô đường đi để mở cổng thoát. Vuốt một hướng: bóng sẽ tự lăn đến khi gặp tường, đồng thời sơn toàn bộ đường đi!</p>
-<div class="bottom"><button id="sound">♫ ÂM THANH: BẬT</button><button id="new">✧ MÊ CUNG MỚI</button></div>
+<div class="actions"><button id="restart">↻ RESTART</button><button id="undo">↶ UNDO</button><button id="hint">✦ HINT</button></div>
+<p class="tip">Vuốt theo hướng muốn đi. Bóng tự lăn đến mép đường và sơn các ô trên đường đi.</p>
+<div class="bottom"><button id="sound">♫ SOUND: ON</button><button id="new">✧ NEW MAZE</button></div>
 </main><div class="toast" id="toast"></div>
 <script>
 (()=>{'use strict';
@@ -53,22 +50,26 @@ function makeMaze(){
  paint=Array.from({length:h},()=>Array(w).fill(false));total=0;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!maze[y][x])total++;
  player={x:1,y:1};paint[1][1]=true;moves=0;seconds=0;history=[];won=false;moving=false;
- $('overlay').classList.remove('show');$('difficulty').textContent='ĐỘ KHÓ · '+String(level).padStart(2,'0');
+ $('overlay').classList.remove('show');$('difficulty').textContent=level>=30?'EXTRA HARD':level>=15?'HARD':'NORMAL';$('levelTitle').textContent='Level '+String(level).padStart(2,'0');
  if(timer)clearInterval(timer);timer=setInterval(()=>{if(!won){seconds++;updateStats()}},1000);
  draw();updateStats();
 }
 function updateStats(){let count=0;for(let y=0;y<paint.length;y++)for(let x=0;x<paint.length;x++)if(paint[y][x])count++;let p=Math.floor(count/total*100);$('painted').textContent=p+'%';$('moves').textContent=moves;$('time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('bar').style.width=p+'%'}
 function tileSize(){return N/maze.length}
 function draw(){
- if(!maze.length)return;ctx.clearRect(0,0,N,N);let s=tileSize();ctx.fillStyle='#131722';ctx.fillRect(0,0,N,N);
- for(let y=0;y<maze.length;y++)for(let x=0;x<maze.length;x++){
- let px=x*s,py=y*s;if(maze[y][x]){ctx.fillStyle='#292e3c';ctx.fillRect(px+1,py+1,s-2,s-2);ctx.fillStyle='#343a4b';ctx.fillRect(px+2,py+2,s-4,Math.max(3,s*.12));ctx.fillStyle='#171b25';ctx.fillRect(px+2,py+s*.82,s-4,s*.15)}
- else{ctx.fillStyle=paint[y][x]?'#df286a':'#8799c4';ctx.fillRect(px+1,py+1,s-2,s-2);if(paint[y][x]){ctx.fillStyle='#ff6099';ctx.fillRect(px+3,py+3,s-6,s*.12);ctx.fillStyle='#aa1e52';ctx.fillRect(px+3,py+s*.84,s-6,s*.12)}else{ctx.fillStyle='#a9b9e2';ctx.fillRect(px+3,py+3,s-6,s*.1);ctx.fillStyle='#657ba9';ctx.fillRect(px+3,py+s*.85,s-6,s*.1)}}
+ if(!maze.length)return;ctx.clearRect(0,0,N,N);const s=N/maze.length,gap=Math.max(2,s*.055),depth=Math.max(4,s*.12);
+ ctx.save();ctx.shadowColor='rgba(92,82,63,.18)';ctx.shadowBlur=24;ctx.shadowOffsetY=12;ctx.fillStyle='#fffbea';ctx.fillRect(8,8,N-16,N-16);ctx.restore();
+ for(let y=0;y<maze.length;y++)for(let x=0;x<maze.length;x++){if(maze[y][x])continue;
+ const px=x*s+gap,py=y*s+gap,w=s-gap*2,h=s-gap*2-depth,active=paint[y][x],isBall=x===player.x&&y===player.y;
+ ctx.beginPath();ctx.moveTo(px,py+h-2);ctx.lineTo(px+w,py+h-2);ctx.lineTo(px+w,py+h+depth);ctx.lineTo(px+2,py+h+depth);ctx.closePath();ctx.fillStyle=active?'#147fba':'#9a9a86';ctx.fill();
+ ctx.beginPath();ctx.moveTo(px+w-2,py+2);ctx.lineTo(px+w,py+5);ctx.lineTo(px+w,py+h+depth);ctx.lineTo(px+w-3,py+h-2);ctx.closePath();ctx.fillStyle=active?'#0873ac':'#777e7b';ctx.fill();
+ const top=ctx.createLinearGradient(px,py,px,py+h);if(active){top.addColorStop(0,'#35baf6');top.addColorStop(1,'#168fd1')}else{top.addColorStop(0,'#536d7a');top.addColorStop(1,'#405762')}
+ ctx.beginPath();ctx.moveTo(px+2,py);ctx.lineTo(px+w-3,py);ctx.lineTo(px+w,py+4);ctx.lineTo(px+w,py+h-4);ctx.lineTo(px+w-4,py+h);ctx.lineTo(px+3,py+h);ctx.lineTo(px,py+h-4);ctx.lineTo(px,py+3);ctx.closePath();ctx.fillStyle=top;ctx.fill();
+ ctx.strokeStyle=active?'rgba(190,239,255,.36)':'rgba(195,213,215,.25)';ctx.lineWidth=Math.max(1,s*.035);ctx.beginPath();ctx.moveTo(px+3,py+2);ctx.lineTo(px+w-4,py+2);ctx.lineTo(px+w-2,py+5);ctx.stroke();
+ ctx.strokeStyle='rgba(15,35,45,.18)';ctx.beginPath();ctx.moveTo(px+3,py+h-3);ctx.lineTo(px+w-4,py+h-3);ctx.stroke();
+ if(isBall){const bx=px+w/2,by=py+h/2,r=s*.34;ctx.save();ctx.fillStyle='rgba(15,42,57,.3)';ctx.beginPath();ctx.ellipse(bx+s*.06,by+r*.78,r*1.08,r*.58,0,0,Math.PI*2);ctx.fill();
+ const g=ctx.createRadialGradient(bx-r*.42,by-r*.48,r*.05,bx,by,r*1.1);g.addColorStop(0,'#fff');g.addColorStop(.35,'#f8fbff');g.addColorStop(.72,'#d9e0e7');g.addColorStop(1,'#8b9aa6');ctx.fillStyle=g;ctx.shadowColor='rgba(255,255,255,.85)';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(bx,by-r*.05,r,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.ellipse(bx-r*.3,by-r*.38,r*.2,r*.1,-.5,0,Math.PI*2);ctx.fill();ctx.restore();}
  }
- // exit portal
- let ex=maze.length-2,ey=maze.length-2;ctx.save();ctx.shadowColor='#ffc15c';ctx.shadowBlur=22;ctx.fillStyle='#ffbf59';ctx.beginPath();ctx.arc((ex+.5)*s,(ey+.5)*s,s*.28,0,Math.PI*2);ctx.fill();ctx.restore();ctx.fillStyle='#402c32';ctx.font='bold '+(s*.35)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✦',(ex+.5)*s,(ey+.5)*s);
- // ball shadow and glossy sphere
- let bx=(player.x+.5)*s,by=(player.y+.5)*s,r=s*.34;ctx.save();ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(bx+s*.07,by+s*.15,r*1.05,r*.68,0,0,Math.PI*2);ctx.fill();let g=ctx.createRadialGradient(bx-r*.38,by-r*.48,r*.08,bx,by,r);g.addColorStop(0,'#fff');g.addColorStop(.35,'#f4f5fa');g.addColorStop(.75,'#c5cbd8');g.addColorStop(1,'#737e96');ctx.fillStyle=g;ctx.shadowColor='#fff';ctx.shadowBlur=13;ctx.beginPath();ctx.arc(bx,by,r,0,Math.PI*2);ctx.fill();ctx.restore();
 }
 function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('on'),1600)}
 function move(d){if(won||moving)return;let [dx,dy]=dirs[d],nx=player.x+dx,ny=player.y+dy;if(ny<0||nx<0||ny>=maze.length||nx>=maze.length||maze[ny][nx]){beep(90);return}
